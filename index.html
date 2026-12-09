@@ -1,0 +1,1427 @@
+<!DOCTYPE html>
+<html lang="id"><head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kontrol Panggung Drama Natal — Kembali Pulang (Aset Asli Drive)</title>
+<style>
+  :root {
+    --bg-app: #0b111a;
+    --bg-panel: #131c2b;
+    --bg-card: #1a2639;
+    --bg-hover: #22324b;
+    --border: #2c3f5e;
+    --gold: #eab308;
+    --gold-soft: #fde68a;
+    --green: #10b981;
+    --amber: #f59e0b;
+    --red: #ef4444;
+    --blue: #3b82f6;
+    --text: #f8fafc;
+    --muted: #94a3b8;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
+  body { background: var(--bg-app); color: var(--text); height: 100vh; display: flex; flex-direction: column; overflow: hidden; }
+
+  /* TOP HEADER */
+  header {
+    min-height: 60px; background: #0f1724; border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between; padding: 6px 16px; gap: 8px; flex-shrink: 0;
+  }
+  .brand { display: flex; align-items: center; gap: 10px; }
+  .brand-badge { background: var(--gold); color: #000; font-weight: 800; font-size: 11px; padding: 4px 8px; border-radius: 6px; letter-spacing: 0.5px; }
+  .brand h1 { font-size: 16px; font-weight: 700; color: #fff; }
+  .brand p { font-size: 11px; color: #6ee7b7; }
+
+  .top-actions { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+  @media (max-width: 1700px) { .btn { padding: 6px 9px; font-size: 11.5px; } .brand p { display: none; } }
+  .btn {
+    border: 1px solid var(--border); background: var(--bg-card); color: var(--text);
+    padding: 8px 12px; border-radius: 8px; font-size: 12.5px; font-weight: 600;
+    cursor: pointer; display: inline-flex; align-items: center; gap: 6px; transition: all 0.15s ease;
+  }
+  .btn:hover { background: var(--bg-hover); border-color: #476391; }
+  .btn-gold { background: rgba(234,179,8,0.16); border-color: var(--gold); color: var(--gold-soft); }
+  .btn-gold:hover { background: rgba(234,179,8,0.28); }
+  .btn-blue { background: rgba(59,130,246,0.18); border-color: var(--blue); color: #bfdbfe; }
+  .btn-blue:hover { background: rgba(59,130,246,0.3); }
+  .btn-green { background: rgba(16,185,129,0.18); border-color: var(--green); color: #a7f3d0; }
+  .btn-green:hover { background: rgba(16,185,129,0.3); }
+
+  .btn-blackout {
+    background: #18181b; border: 2px solid var(--red); color: #fca5a5;
+    font-weight: 800; padding: 8px 14px; letter-spacing: 0.3px;
+  }
+  .btn-blackout.active {
+    background: var(--red); color: #fff; box-shadow: 0 0 18px rgba(239,68,68,0.6);
+  }
+
+  /* MAIN LAYOUT */
+  .workspace { flex: 1; display: grid; grid-template-columns: 275px 1fr 325px; overflow: hidden; }
+
+  /* LEFT SIDEBAR: SCENES */
+  .sidebar {
+    background: var(--bg-panel); border-right: 1px solid var(--border);
+    overflow-y: auto; padding: 12px; display: flex; flex-direction: column; gap: 6px;
+  }
+  .sidebar-title { font-size: 11px; font-weight: 700; text-transform: uppercase; color: var(--muted); letter-spacing: 0.8px; margin-bottom: 4px; padding-left: 4px; }
+  .scene-btn {
+    width: 100%; text-align: left; background: var(--bg-card); border: 1px solid transparent;
+    border-radius: 10px; padding: 10px 12px; color: var(--text); cursor: pointer;
+    transition: all 0.15s; display: flex; flex-direction: column; gap: 3px;
+  }
+  .scene-btn:hover { background: var(--bg-hover); }
+  .scene-btn.active { background: rgba(234,179,8,0.14); border-color: var(--gold); }
+  .scene-btn .sc-top { display: flex; justify-content: space-between; align-items: center; }
+  .scene-btn .sc-tag { font-size: 10.5px; font-weight: 800; color: var(--gold); }
+  .scene-btn .sc-pill { font-size: 9.5px; padding: 1px 6px; border-radius: 99px; font-weight: 700; }
+  .sc-pill.drive { background: rgba(16,185,129,0.2); color: #6ee7b7; border: 1px solid rgba(16,185,129,0.4); }
+  .sc-pill.partial { background: rgba(245,158,11,0.2); color: #fcd34d; border: 1px solid rgba(245,158,11,0.4); }
+  .sc-pill.empty { background: rgba(148,163,184,0.15); color: #94a3b8; border: 1px solid rgba(148,163,184,0.3); }
+  .scene-btn .sc-name { font-size: 13px; font-weight: 600; }
+  .scene-btn .sc-sub { font-size: 11px; color: var(--muted); }
+
+  /* CENTER STAGE MONITOR & ACTION CONTROLS */
+  .center-area {
+    display: flex; flex-direction: column; padding: 14px; gap: 12px; overflow-y: auto; background: #090e16;
+  }
+  .monitor-header { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .monitor-status { display: flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 600; }
+  .live-pill { background: rgba(16,185,129,0.2); border: 1px solid var(--green); color: #6ee7b7; padding: 3px 8px; border-radius: 99px; font-size: 11px; }
+  .live-pill.blackout { background: rgba(239,68,68,0.2); border-color: var(--red); color: #fca5a5; }
+  .timer-pill { background: var(--gold); color: #000; font-weight: 800; padding: 3px 10px; border-radius: 99px; font-size: 11.5px; display: none; }
+  .timer-pill.show { display: inline-block; }
+
+  .stage-wrapper {
+    width: 100%; max-width: 840px; aspect-ratio: 16 / 9; margin: 0 auto;
+    background: #000; border: 2px solid var(--border); border-radius: 12px;
+    position: relative; overflow: hidden; box-shadow: 0 12px 32px rgba(0,0,0,0.65);
+  }
+  /* Panggung berukuran logis tetap 960x540, lalu diskalakan ke layar mana pun (preview, layar penuh, proyektor/HDMI) */
+  #stage-canvas { position: absolute; left: 0; top: 0; width: 960px; height: 540px; transform-origin: 0 0; background: #000; overflow: hidden; }
+
+  /* TRANSISI ANTAR FILE (crossfade) */
+  @keyframes stageFadeIn { from { opacity: 0; } to { opacity: 1; } }
+  .enter { animation: stageFadeIn 0.9s ease both; }
+  .stage-out { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
+
+  /* CONTROLS DECK BELOW MONITOR */
+  .controls-deck {
+    background: var(--bg-panel); border: 1px solid var(--border); border-radius: 12px;
+    padding: 14px; display: flex; flex-direction: column; gap: 12px;
+  }
+  .deck-header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
+  .deck-title { font-size: 14px; font-weight: 700; color: var(--gold-soft); }
+  .action-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 9px; }
+
+  .cue-btn {
+    background: var(--bg-card); border: 1px solid var(--border); border-radius: 10px;
+    padding: 11px 12px; color: #fff; cursor: pointer; text-align: left;
+    display: flex; flex-direction: column; gap: 4px; transition: all 0.15s;
+  }
+  .cue-btn:hover { background: var(--bg-hover); border-color: var(--gold); transform: translateY(-1px); }
+  .cue-btn.playing { background: rgba(16,185,129,0.22); border-color: var(--green); }
+  .cue-btn.drive-ready { border-left: 3px solid var(--green); }
+  .cue-btn.missing-drive { border-left: 3px solid var(--amber); }
+  .cue-btn .cb-top { display: flex; justify-content: space-between; align-items: center; font-size: 12.5px; font-weight: 700; gap: 6px; }
+  .cue-btn .cb-badge { font-size: 9.5px; padding: 2px 6px; border-radius: 4px; background: rgba(255,255,255,0.1); color: var(--gold-soft); flex-shrink: 0; }
+  .cue-btn .cb-desc { font-size: 11px; color: var(--muted); }
+
+  /* RIGHT SIDEBAR: NASKAH CUE & DRIVE FILES */
+  .right-panel {
+    background: var(--bg-panel); border-left: 1px solid var(--border);
+    padding: 14px; overflow-y: auto; display: flex; flex-direction: column; gap: 14px;
+  }
+  .panel-box { background: var(--bg-card); border: 1px solid var(--border); border-radius: 10px; padding: 12px; }
+  .panel-box h3 { font-size: 12px; text-transform: uppercase; letter-spacing: 0.6px; color: var(--gold); margin-bottom: 8px; }
+  .script-text { font-size: 12.5px; line-height: 1.55; color: #e2e8f0; white-space: pre-line; }
+  .asset-list { display: flex; flex-direction: column; gap: 7px; font-size: 11.5px; }
+  .asset-item { display: flex; flex-direction: column; gap: 4px; padding: 8px 9px; background: rgba(0,0,0,0.28); border-radius: 7px; border: 1px solid rgba(255,255,255,0.06); }
+  .asset-row-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+  .asset-name { font-weight: 600; color: #f1f5f9; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .asset-status { font-size: 10.5px; }
+  .asset-status.ok { color: #6ee7b7; }
+  .asset-status.wait { color: #fcd34d; }
+  .mini-upload { font-size: 10.5px; padding: 3px 8px; border-radius: 5px; background: var(--bg-hover); border: 1px solid var(--border); color: #fff; cursor: pointer; flex-shrink: 0; }
+  .mini-upload:hover { border-color: var(--gold); }
+
+  /* STAGE VISUAL ELEMENTS (SHARED WITH PROJECTOR WINDOW) */
+  .stage-bg-img, .stage-bg-video, .stage-bg-iframe {
+    position: absolute; inset: 0; width: 100%; height: 100%; border: none; object-fit: cover; transition: opacity 0.35s ease;
+  }
+  .stage-bg-zoom { transform: scale(1.25); transform-origin: center 45%; }
+  .stage-night-tint {
+    position: absolute; inset: 0; background: rgba(4, 10, 24, 0.58); pointer-events: none;
+  }
+  .stage-dusk-tint {
+    position: absolute; inset: 0; background: linear-gradient(to top, rgba(15,10,5,0.35), rgba(194,65,12,0.22)); pointer-events: none;
+  }
+  .empty-stage-notice {
+    position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    background: radial-gradient(circle at center, #111827 0%, #030712 100%);
+    color: #cbd5e1; text-align: center; padding: 24px;
+  }
+  .empty-stage-notice .esn-tag { font-size: 12px; font-weight: 800; letter-spacing: 2px; color: #eab308; margin-bottom: 8px; }
+  .empty-stage-notice .esn-title { font-size: 26px; font-weight: 800; color: #fff; margin-bottom: 8px; }
+  .empty-stage-notice .esn-sub { font-size: 14px; color: #94a3b8; max-width: 560px; line-height: 1.5; }
+
+  .popup-overlay {
+    position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+    background: rgba(0,0,0,0.45); backdrop-filter: blur(2px);
+    opacity: 0; pointer-events: none; transition: opacity 0.3s ease; z-index: 20;
+  }
+  .popup-overlay.visible { opacity: 1; }
+
+  .popup-img-wrap {
+    max-width: 84%; max-height: 84%; display: flex; align-items: center; justify-content: center;
+    transform: scale(0.93); transition: transform 0.3s ease;
+  }
+  .popup-overlay.visible .popup-img-wrap { transform: scale(1); }
+  .popup-img-wrap img {
+    max-width: 100%; max-height: 410px; border-radius: 16px;
+    box-shadow: 0 24px 60px rgba(0,0,0,0.9), 0 0 32px rgba(234,179,8,0.35);
+  }
+
+  .value-card {
+    background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+    border: 3px solid #eab308; border-radius: 20px; padding: 28px 42px; text-align: center;
+    box-shadow: 0 20px 50px rgba(0,0,0,0.85), 0 0 30px rgba(234,179,8,0.35);
+    max-width: 78%; transform: scale(0.92); transition: transform 0.3s ease;
+  }
+  .popup-overlay.visible .value-card { transform: scale(1); }
+  .value-card .vc-kicker { font-size: 13px; font-weight: 800; letter-spacing: 2px; color: #eab308; text-transform: uppercase; margin-bottom: 8px; }
+  .value-card .vc-title { font-size: 38px; font-weight: 900; color: #ffffff; letter-spacing: 0.5px; margin-bottom: 10px; }
+  .value-card .vc-sub { font-size: 16px; color: #cbd5e1; line-height: 1.4; }
+  .value-card .vc-note { font-size: 11.5px; color: #fcd34d; margin-top: 12px; }
+
+  /* PINJOL AD OVERLAY */
+  .pinjol-box {
+    width: 72%; background: linear-gradient(135deg, #065f46 0%, #047857 50%, #eab308 130%);
+    border: 4px solid #fde047; border-radius: 22px; padding: 26px 32px; color: #fff;
+    box-shadow: 0 24px 60px rgba(0,0,0,0.9); text-align: center;
+  }
+  .pinjol-badge { display: inline-block; background: #fef08a; color: #064e3b; font-weight: 900; font-size: 12px; padding: 4px 12px; border-radius: 99px; margin-bottom: 10px; }
+  .pinjol-title { font-size: 36px; font-weight: 900; letter-spacing: 1px; }
+  .pinjol-highlight { font-size: 22px; font-weight: 800; color: #fef08a; margin: 8px 0; }
+  .pinjol-features { display: flex; justify-content: center; gap: 14px; margin: 14px 0; flex-wrap: wrap; }
+  .pinjol-pill { background: rgba(0,0,0,0.32); padding: 6px 14px; border-radius: 8px; font-size: 13.5px; font-weight: 700; }
+  .pinjol-tagline { font-size: 17px; font-style: italic; font-weight: 700; color: #fff; margin-top: 8px; }
+
+  /* PHONE NOTIFICATION OVERLAY */
+  .notif-phone {
+    width: 64%; background: #ffffff; color: #0f172a; border-radius: 18px; padding: 18px 22px;
+    box-shadow: 0 20px 50px rgba(0,0,0,0.85); border-left: 8px solid #10b981;
+    display: flex; align-items: center; gap: 16px; text-align: left;
+  }
+  .notif-icon { width: 52px; height: 52px; border-radius: 14px; background: #10b981; color: #fff; font-size: 26px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; font-weight: 900; }
+  .notif-app { font-size: 11.5px; font-weight: 800; color: #059669; text-transform: uppercase; letter-spacing: 0.6px; }
+  .notif-head { font-size: 18px; font-weight: 800; color: #0f172a; margin: 2px 0; }
+  .notif-body { font-size: 14px; color: #334155; }
+
+  /* TOAST */
+  .toast { position: fixed; bottom: 18px; right: 18px; background: #0f1724; border: 1px solid var(--gold); color: #fff; padding: 9px 14px; border-radius: 8px; font-size: 12px; z-index: 9999; opacity: 0; transition: opacity .25s; pointer-events: none; max-width: 340px; }
+  .toast.show { opacity: 1; }
+
+  /* BLACKOUT CURTAIN */
+  .blackout-curtain {
+    position: absolute; inset: 0; background: #000000; opacity: 0; pointer-events: none;
+    transition: opacity 0.4s ease; z-index: 50;
+  }
+  .blackout-curtain.active { opacity: 1; }
+
+  /* SINGLE-SCREEN FULLSCREEN MODE */
+  body.single-fullscreen header,
+  body.single-fullscreen .sidebar,
+  body.single-fullscreen .right-panel { display: none; }
+  body.single-fullscreen .workspace { grid-template-columns: 1fr; }
+  body.single-fullscreen .center-area { padding: 0; background: #000; position: relative; }
+  body.single-fullscreen .monitor-header { display: none; }
+  body.single-fullscreen .stage-wrapper { max-width: none; width: 100vw; height: 100vh; border: none; border-radius: 0; }
+  body.single-fullscreen .controls-deck {
+    position: fixed; bottom: 14px; left: 50%; transform: translateX(-50%); width: 92%; max-width: 980px;
+    z-index: 60; background: rgba(15,23,36,0.92); backdrop-filter: blur(8px);
+    opacity: 0; transition: opacity 0.25s ease;
+  }
+  body.single-fullscreen .controls-deck:hover { opacity: 1; }
+</style>
+</head>
+<body class="">
+
+<header>
+  <div class="brand">
+    <span class="brand-badge">PTPN GROUP • NATAL 2026</span>
+    <div>
+      <h1>Kontrol Panggung: “Kembali Pulang”</h1>
+      <p>✅ 12 file Google Drive + paket file lokal (folder assets)</p>
+    </div>
+  </div>
+
+  <div class="top-actions">
+    <label class="btn btn-green" title="Opsional: Muat folder lokal jika laptop offline tanpa internet">
+      📁 Cadangan Offline (Folder)
+      <input type="file" id="folder-loader" webkitdirectory="" directory="" multiple="" style="display:none">
+    </label>
+    <button class="btn btn-green" onclick="exportPackageZip()" title="Unduh ZIP berisi index.html + folder assets (semua file yang sudah Anda muat). Bisa dikirim ke perangkat lain atau diunggah ke GitHub Pages">📦 Unduh Paket ZIP (Kirim / GitHub)</button>
+    <button class="btn btn-gold" onclick="exportHTMLWithFiles()" title="Unduh salinan HTML yang sudah memuat semua file unggahan di dalamnya, supaya file ikut ke website/perangkat lain">💾 Unduh HTML + File Tertanam</button>
+    <button class="btn" onclick="clearAllLocalFiles()" title="Hapus semua file unggahan yang tersimpan di browser ini">🗑️ Hapus File Tersimpan</button>
+    <button class="btn btn-blue" onclick="openProjectorWindow()">🖥️ Buka Layar Proyektor (Window 2)</button>
+    <button class="btn btn-gold" onclick="toggleSingleFullscreen()">⛶ Mode 1 Layar Penuh</button>
+    <button class="btn btn-blackout" id="btn-blackout" onclick="toggleBlackout()">⬛ MATIKAN LAYAR [B]</button>
+  </div>
+</header>
+
+<div class="workspace">
+  <!-- LEFT SIDEBAR -->
+  <aside class="sidebar" id="scene-list"></aside>
+
+  <!-- CENTER MONITOR & CONTROLS -->
+  <main class="center-area">
+    <div class="monitor-header">
+      <div class="monitor-status">
+        <span class="live-pill" id="live-status">● TAYANG DI LAYAR</span>
+        <span id="current-scene-label" style="color:#e2e8f0;">ADEGAN 3 — Pondasi Marpoken &amp; Telepon</span>
+      </div>
+      <div>
+        <span class="timer-pill" id="popup-timer">⏱️ Otomatis kembali: 3.1 dtk</span>
+      </div>
+    </div>
+
+    <div class="stage-wrapper" id="stage-wrapper">
+      <div id="stage-canvas" style="transform: translate(70.6667px, 0px) scale(0.527778);"></div>
+      <div class="blackout-curtain" id="blackout-curtain"></div>
+    </div>
+
+    <div class="controls-deck">
+      <div class="deck-header">
+        <div class="deck-title" id="deck-title">Kontrol Aksi: ADEGAN 3 (Pondasi Marpoken &amp; Telepon)</div>
+        <div style="font-size:11px; color:var(--muted);">Garis Hijau = File Asli Drive • Garis Kuning = Belum Ada di Drive • <b>[B]</b> Layar Hitam</div>
+      </div>
+      <div class="action-grid" id="action-grid"></div>
+    </div>
+  </main>
+
+  <!-- RIGHT PANEL: SCRIPT & FILE SLOT -->
+  <aside class="right-panel">
+    <div class="panel-box">
+      <h3>📜 Naskah &amp; Cue Operator</h3>
+      <div class="script-text" id="script-cue">Folder 'Adegan 3' di Google Drive Anda saat ini masih kosong (belum ada foto Pondasi Marpoken maupun audio dering telepon).
+• Klik 'Dering Telepon Penagih' untuk membunyikan dering telepon.
+• Klik 'Angkat / Matikan Dering' saat Horas mengangkat telepon.</div>
+    </div>
+
+    <div class="panel-box">
+      <h3>📂 Status File Asli Google Drive</h3>
+      <p style="font-size:11px; color:var(--muted); margin-bottom:8px;">
+        File bertanda <b>✅ Asli Drive</b> otomatis dimuat dari folder Drive Anda. Anda juga bisa menggantinya dengan file lokal:
+      </p>
+      <div class="asset-list" id="asset-slots"></div>
+    </div>
+  </aside>
+</div>
+
+<script src="assets/manifest.js"></script>
+<script id="embedded-assets" type="application/json">{}</script>
+<script>
+// ============================================================================
+// EXACT GOOGLE DRIVE FILE REGISTRY (FROM YOUR SHARED FOLDER)
+// ============================================================================
+function driveImgPrimary(id) {
+  return `https://lh3.googleusercontent.com/d/${id}=w1920`;
+}
+function driveImgFallback(id) {
+  return `https://drive.google.com/thumbnail?id=${id}&sz=w1920`;
+}
+function driveAudioPrimary(id) {
+  return `https://drive.google.com/uc?export=download&id=${id}`;
+}
+function driveAudioFallback(id) {
+  return `https://docs.google.com/uc?export=download&id=${id}`;
+}
+function driveVideoEmbed(id) {
+  return `https://drive.google.com/file/d/${id}/preview`;
+}
+
+const DRIVE_FILES = {
+  // Adegan 1
+  aula_rumah_png:    { id: "1A9DV4kJkkxUuyeRDxKwr1ZmltNa73NTP", name: "Aula Rumah.png", folder: "Adegan 1", type: "image" },
+  aula_rumah_mov:    { id: "1kfhx1BflAZcbcP3K4F2iVNZhV89vP7NZ", name: "Aula Rumah.mov", folder: "Adegan 1", type: "video" },
+  halaman_rumah_png: { id: "1hEesS0fhNvWAsHU1XZokCxQ78ta_yp_j", name: "Halaman rumah.png", folder: "Adegan 1", type: "image" },
+  suara_jangkrik:    { id: "1pKw0ij7zcMnA6ccuWj6lQwJWhRv2YHl9", name: "Suara Jangkrik dan Kodok.mp3", folder: "Adegan 1", type: "audio" },
+  // Adegan 2
+  ancak_panen_png:   { id: "12GmaBSK_-kPgiWQHf0Pm980HlRsobhcx", name: "Ancak Panen.png", folder: "Adegan 2", type: "image" },
+  excellence_png:    { id: "1WNRb469yhuSupzwe3KqAmDxlJMiBmLIc", name: "Excellence.png", folder: "Adegan 2", type: "image" },
+  // Adegan 4
+  tph_adegan4_png:   { id: "1xrC4YBmJ1Kyjx90Ms9bgLU_ZBqd74cRC", name: "TPH.png", folder: "Adegan 4", type: "image" },
+  // Adegan 5
+  tph_adegan5_png:   { id: "1Xu2nhusO9Nc6kYjfTUtN85w0VXTgFAX5", name: "TPH.png", folder: "Adegan 5", type: "image" },
+  go_secure_png:     { id: "1evdhIvpkNIVDrd4iW6pNGeZcb1JxxddK", name: "Go Secure.png", folder: "Adegan 5", type: "image" },
+  // Adegan 6
+  ruang_asisten_png: { id: "1CFJVutr57G1uS51mIWCb43oMWKeKqy_9", name: "Ruangan Asisten.png", folder: "Adegan 6", type: "image" },
+  // Adegan 8
+  aula_natal_png:    { id: "1b9zBQMVZyFcwymqIwLMPGStskvLGO14r", name: "Aula dengan dekorasi Natal.png", folder: "Adegan 8", type: "image" },
+  // Post Credit
+  post_credit_mov:   { id: "1EXHTUfZnzai1WcaHA-DUlasQc8m8D6Ig", name: "Kembali-Pulang-Post-Credit.mov", folder: "Post Credit", type: "video" }
+};
+
+// Local overrides when user picks files/folder from disk
+const localOverrides = {};
+const localMeta = {};   // key -> { name, type }
+const localBlobs = {};  // key -> Blob
+
+// ============================================================================
+// PERSISTENT LOCAL FILES (IndexedDB auto-save + files embedded inside the HTML)
+// ============================================================================
+const DB_NAME = "stage-controller-kembali-pulang";
+let dbPromise = null;
+function openDB() {
+  if (dbPromise) return dbPromise;
+  dbPromise = new Promise((res, rej) => {
+    try {
+      const r = indexedDB.open(DB_NAME, 1);
+      r.onupgradeneeded = () => r.result.createObjectStore("files");
+      r.onsuccess = () => res(r.result);
+      r.onerror = () => rej(r.error);
+    } catch (e) { rej(e); }
+  });
+  return dbPromise;
+}
+function dbWrite(fn) {
+  return openDB().then(db => new Promise((res, rej) => {
+    const tx = db.transaction("files", "readwrite");
+    fn(tx.objectStore("files"));
+    tx.oncomplete = () => res();
+    tx.onerror = () => rej(tx.error);
+    tx.onabort = () => rej(tx.error);
+  }));
+}
+function dbReadAll() {
+  return openDB().then(db => new Promise((res, rej) => {
+    const tx = db.transaction("files", "readonly");
+    const out = [];
+    const c = tx.objectStore("files").openCursor();
+    c.onsuccess = () => {
+      const cur = c.result;
+      if (cur) { out.push(Object.assign({ key: cur.key }, cur.value)); cur.continue(); }
+    };
+    tx.oncomplete = () => res(out);
+    tx.onerror = () => rej(tx.error);
+  }));
+}
+
+function esc(t) { return String(t).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
+
+let toastTimer = null;
+function toast(msg) {
+  let t = document.getElementById("toast");
+  if (!t) { t = document.createElement("div"); t.id = "toast"; t.className = "toast"; document.body.appendChild(t); }
+  t.textContent = msg;
+  t.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove("show"), 3200);
+}
+
+function setLocal(key, blob, name, type) {
+  if (localOverrides[key]) { try { URL.revokeObjectURL(localOverrides[key]); } catch (e) {} }
+  localBlobs[key] = blob;
+  localMeta[key] = { name: name || key, type: type || blob.type || "" };
+  localOverrides[key] = URL.createObjectURL(blob);
+}
+
+async function saveLocalFile(key, file) {
+  setLocal(key, file, file.name, file.type);
+  try {
+    await dbWrite(st => st.put({ name: file.name, type: file.type, blob: file }, key));
+    return true;
+  } catch (e) {
+    console.warn("Penyimpanan otomatis gagal:", e);
+    toast("⚠️ File dimuat, tapi tidak bisa disimpan otomatis di browser ini. Pakai tombol “Unduh HTML + File Tertanam”.");
+    return false;
+  }
+}
+
+async function removeLocalFile(key) {
+  if (localOverrides[key]) { try { URL.revokeObjectURL(localOverrides[key]); } catch (e) {} }
+  delete localOverrides[key]; delete localBlobs[key]; delete localMeta[key];
+  try { await dbWrite(st => st.delete(key)); } catch (e) {}
+  selectScene(currentSceneIdx);
+  toast("File dihapus dari slot.");
+}
+
+async function clearAllLocalFiles() {
+  if (!Object.keys(localBlobs).length) { toast("Belum ada file unggahan."); return; }
+  if (!confirm("Hapus SEMUA file unggahan yang tersimpan di browser ini?")) return;
+  Object.keys(localBlobs).forEach(k => {
+    try { URL.revokeObjectURL(localOverrides[k]); } catch (e) {}
+    delete localOverrides[k]; delete localBlobs[k]; delete localMeta[k];
+  });
+  try { await dbWrite(st => st.clear()); } catch (e) {}
+  selectScene(currentSceneIdx);
+  toast("Semua file unggahan dihapus.");
+}
+
+function blobToDataURL(blob) {
+  return new Promise((res, rej) => {
+    const r = new FileReader();
+    r.onload = () => res(r.result);
+    r.onerror = () => rej(r.error);
+    r.readAsDataURL(blob);
+  });
+}
+function dataURLToBlob(u) {
+  const i = u.indexOf(",");
+  const mime = (u.slice(0, i).match(/:(.*?);/) || [])[1] || "application/octet-stream";
+  const bin = atob(u.slice(i + 1));
+  const arr = new Uint8Array(bin.length);
+  for (let k = 0; k < bin.length; k++) arr[k] = bin.charCodeAt(k);
+  return new Blob([arr], { type: mime });
+}
+
+const _crcT = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+function crc32(u8) { let c = 0xFFFFFFFF; for (let i = 0; i < u8.length; i++) c = _crcT[(c ^ u8[i]) & 0xFF] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; }
+async function buildZip(files) {   // ZIP tanpa kompresi (cukup untuk mp3/png/mp4 yang sudah terkompresi)
+  const enc = new TextEncoder(), parts = [], central = [];
+  let offset = 0;
+  for (const f of files) {
+    const data = new Uint8Array(await f.blob.arrayBuffer());
+    const nameB = enc.encode(f.name), crc = crc32(data), size = data.length;
+    const lh = new DataView(new ArrayBuffer(30));
+    lh.setUint32(0, 0x04034b50, true); lh.setUint16(4, 20, true); lh.setUint16(6, 0x0800, true); lh.setUint16(8, 0, true);
+    lh.setUint16(10, 0, true); lh.setUint16(12, 0x21, true); lh.setUint32(14, crc, true);
+    lh.setUint32(18, size, true); lh.setUint32(22, size, true); lh.setUint16(26, nameB.length, true); lh.setUint16(28, 0, true);
+    parts.push(lh.buffer, nameB, data);
+    const ch = new DataView(new ArrayBuffer(46));
+    ch.setUint32(0, 0x02014b50, true); ch.setUint16(4, 20, true); ch.setUint16(6, 20, true); ch.setUint16(8, 0x0800, true);
+    ch.setUint16(10, 0, true); ch.setUint16(12, 0, true); ch.setUint16(14, 0x21, true); ch.setUint32(16, crc, true);
+    ch.setUint32(20, size, true); ch.setUint32(24, size, true); ch.setUint16(28, nameB.length, true);
+    ch.setUint32(42, offset, true);
+    central.push(ch.buffer, nameB);
+    offset += 30 + nameB.length + size;
+  }
+  const cdSize = central.reduce((n, b) => n + b.byteLength, 0);
+  const end = new DataView(new ArrayBuffer(22));
+  end.setUint32(0, 0x06054b50, true); end.setUint16(8, files.length, true); end.setUint16(10, files.length, true);
+  end.setUint32(12, cdSize, true); end.setUint32(16, offset, true);
+  return new Blob([...parts, ...central, end.buffer], { type: "application/zip" });
+}
+
+async function exportPackageZip() {
+  const keys = Object.keys(localOverrides);
+  if (!keys.length) { toast("Belum ada file untuk dipaketkan. Muat file dulu lewat panel kanan atau tombol Cadangan Offline."); return; }
+  toast("Menyiapkan paket ZIP…");
+  const files = [], manifest = {}, skipped = [];
+  for (const k of keys) {
+    const meta = localMeta[k] || {};
+    let blob = localBlobs[k];
+    if (!blob) {   // file yang berasal dari folder assets/ : ambil ulang
+      try { const r = await fetch(localOverrides[k]); if (!r.ok) throw new Error("x"); blob = await r.blob(); }
+      catch (e) { skipped.push(meta.name || k); continue; }
+    }
+    const ext = ((meta.name || "").match(/\.[A-Za-z0-9]{1,5}$/) || [""])[0].toLowerCase();
+    const file = k + ext;
+    files.push({ name: "assets/" + file, blob });
+    manifest[k] = { file, name: meta.name || k, type: meta.type || blob.type || "" };
+  }
+  if (!files.length) { toast("⚠️ Tidak ada file yang bisa dipaketkan."); return; }
+  files.push({ name: "assets/manifest.js", blob: new Blob(["window.ASSET_MANIFEST = " + JSON.stringify(manifest, null, 1) + ";\n"], { type: "text/javascript" }) });
+
+  const clone = document.documentElement.cloneNode(true);
+  clone.querySelector("#embedded-assets").textContent = "{}";
+  ["stage-canvas", "scene-list", "action-grid", "asset-slots"].forEach(id => { const el = clone.querySelector("#" + id); if (el) el.innerHTML = ""; });
+  clone.querySelector("body").className = "";
+  const pill = clone.querySelector("#popup-timer"); if (pill) pill.classList.remove("show");
+  const cur = clone.querySelector("#blackout-curtain"); if (cur) cur.classList.remove("active");
+  const bb = clone.querySelector("#btn-blackout"); if (bb) { bb.classList.remove("active"); bb.textContent = "⬛ MATIKAN LAYAR [B]"; }
+  const ls = clone.querySelector("#live-status"); if (ls) { ls.classList.remove("blackout"); ls.textContent = "● TAYANG DI LAYAR"; }
+  const toastEl = clone.querySelector("#toast"); if (toastEl) toastEl.remove();
+  files.unshift({ name: "index.html", blob: new Blob(["<!DOCTYPE html>\n" + clone.outerHTML], { type: "text/html" }) });
+
+  const readme = "PAKET KONTROL PANGGUNG - KEMBALI PULANG\n\n" +
+    "CARA PAKAI DI PERANGKAT LAIN (tanpa internet):\n" +
+    "1. Ekstrak (Extract All) file ZIP ini. Jangan buka dari dalam ZIP.\n" +
+    "2. Biarkan index.html dan folder assets berdampingan.\n" +
+    "3. Buka index.html dengan Chrome atau Edge.\n\n" +
+    "CARA PAKAI LEWAT GITHUB PAGES:\n" +
+    "1. Buat repository publik baru di github.com.\n" +
+    "2. Upload index.html, .nojekyll, dan seluruh folder assets ke repository.\n" +
+    "3. Settings > Pages > Deploy from a branch > main > / (root) > Save.\n" +
+    "4. Tunggu 1-2 menit, buka https://NAMAANDA.github.io/NAMAREPO/\n\n" +
+    "Jika ada file baru: buka halaman, muat file di panel kanan, klik Unduh Paket ZIP lagi, lalu timpa file lama.\n";
+  files.push({ name: "README.txt", blob: new Blob([readme], { type: "text/plain" }) });
+  files.push({ name: ".nojekyll", blob: new Blob([""], { type: "text/plain" }) });
+
+  const zip = await buildZip(files);
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(zip);
+  a.download = "Paket-Drama-Natal-Kembali-Pulang.zip";
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 8000);
+  toast(`✅ Paket ZIP berisi ${Object.keys(manifest).length} file (${(zip.size / 1048576).toFixed(1)} MB).` + (skipped.length ? ` ⚠️ Dilewati: ${skipped.join(", ")}` : ""));
+}
+
+async function exportHTMLWithFiles() {
+  const keys = Object.keys(localBlobs);
+  if (!keys.length) { toast("Belum ada file unggahan untuk ditanam."); return; }
+  const total = keys.reduce((n, k) => n + localBlobs[k].size, 0);
+  if (total > 80 * 1024 * 1024 &&
+      !confirm(`Total file ${(total / 1048576).toFixed(0)} MB. File HTML hasilnya akan sangat besar dan bisa lambat dibuka. Lanjutkan?`)) return;
+  toast("Menyiapkan file HTML…");
+  const data = {};
+  for (const k of keys) {
+    data[k] = { name: localMeta[k].name, type: localMeta[k].type, data: await blobToDataURL(localBlobs[k]) };
+  }
+  const clone = document.documentElement.cloneNode(true);
+  clone.querySelector("#embedded-assets").textContent = JSON.stringify(data);
+  ["stage-canvas", "scene-list", "action-grid", "asset-slots"].forEach(id => {
+    const el = clone.querySelector("#" + id); if (el) el.innerHTML = "";
+  });
+  clone.querySelector("body").className = "";
+  const pill = clone.querySelector("#popup-timer"); if (pill) pill.classList.remove("show");
+  const cur = clone.querySelector("#blackout-curtain"); if (cur) cur.classList.remove("active");
+  const bb = clone.querySelector("#btn-blackout"); if (bb) { bb.classList.remove("active"); bb.textContent = "⬛ MATIKAN LAYAR [B]"; }
+  const ls = clone.querySelector("#live-status"); if (ls) { ls.classList.remove("blackout"); ls.textContent = "● TAYANG DI LAYAR"; }
+  const toastEl = clone.querySelector("#toast"); if (toastEl) toastEl.remove();
+  const html = "<!DOCTYPE html>\n" + clone.outerHTML;
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([html], { type: "text/html" }));
+  a.download = "Stage_Controller_Kembali_Pulang-v6.html";
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+  toast(`✅ ${keys.length} file tertanam. Pakai file HTML yang baru diunduh ini di website/perangkat lain.`);
+}
+
+// Preload all 8 real Drive images into browser cache on startup
+Object.values(DRIVE_FILES).forEach(f => {
+  if (f.type === "image") {
+    const img = new Image();
+    img.src = driveImgPrimary(f.id);
+    img.onerror = () => {
+      const fb = new Image();
+      fb.src = driveImgFallback(f.id);
+    };
+  }
+});
+
+// ============================================================================
+// AUDIO ENGINE (REAL DRIVE MP3 FIRST + CLEAN FALLBACK)
+// ============================================================================
+class StageAudioEngine {
+  constructor() {
+    this.ctx = null;
+    this.activeLoop = null;
+    this.current = null;
+  }
+  initCtx() {
+    if (!this.ctx) this.ctx = new (window.AudioContext || window.webkitAudioContext)();
+    if (this.ctx.state === "suspended") this.ctx.resume();
+  }
+  fadeTo(a, target, ms, done) {
+    if (a._fade) clearInterval(a._fade);
+    const steps = Math.max(1, Math.round(ms / 40));
+    const start = a.volume;
+    let i = 0;
+    a._fade = setInterval(() => {
+      i++;
+      a.volume = Math.min(1, Math.max(0, start + (target - start) * (i / steps)));
+      if (i >= steps) { clearInterval(a._fade); a._fade = null; if (done) done(); }
+    }, 40);
+  }
+  stopAll() {
+    if (this.activeLoop) { clearInterval(this.activeLoop); this.activeLoop = null; }
+    const a = this.current;
+    this.current = null;
+    if (a) {
+      this.fadeTo(a, 0, 500, () => { a.pause(); a.removeAttribute("src"); a.load(); });
+    }
+    document.querySelectorAll(".cue-btn.playing").forEach(b => b.classList.remove("playing"));
+  }
+  play(slotKey, driveKey, fallbackSynth, loop = false, volume = 0.35) {
+    this.stopAll();
+    const localUrl = localOverrides[slotKey];
+    if (localUrl) { this.startMedia([localUrl], loop, volume, fallbackSynth); return; }
+    if (driveKey && DRIVE_FILES[driveKey]) {
+      const id = DRIVE_FILES[driveKey].id;
+      this.startMedia([driveAudioPrimary(id), driveAudioFallback(id)], loop, volume, fallbackSynth);
+      return;
+    }
+    this.playSynthFallback(fallbackSynth);
+  }
+  startMedia(urls, loop, volume, fallbackSynth) {
+    const a = new Audio();
+    this.current = a;
+    a.loop = loop;
+    a.volume = 0;
+    let cur = 0;
+    const ok = () => {
+      if (this.current !== a) { try { a.pause(); } catch (e) {} return; }  // sudah dihentikan operator
+      this.fadeTo(a, volume, 700);
+    };
+    const attempt = (idx) => {
+      a.onerror = () => fail(idx);
+      a.src = urls[idx];
+      a.play().then(ok).catch(() => fail(idx));
+    };
+    const fail = (idx) => {
+      if (this.current !== a || idx !== cur) return;   // error yang sama hanya dihitung sekali
+      cur++;
+      if (cur < urls.length) attempt(cur);
+      else {
+        try { a.pause(); a.removeAttribute("src"); a.load(); } catch (e) {}
+        this.current = null;
+        this.playSynthFallback(fallbackSynth);
+      }
+    };
+    attempt(0);
+  }
+  sfx(type) { this.playSynthFallback(type); }
+  sfxFile(slotKey, fallbackSynth, volume = 0.8) {
+    const url = localOverrides[slotKey];
+    if (!url) { this.playSynthFallback(fallbackSynth); return; }
+    const a = new Audio();
+    this.sfxList = this.sfxList || new Set();
+    this.sfxList.add(a);
+    a.volume = volume;
+    a.onended = () => this.sfxList.delete(a);
+    a.onerror = () => { this.sfxList.delete(a); this.playSynthFallback(fallbackSynth); };
+    a.src = url;
+    a.play().catch(() => { if (this.sfxList.delete(a)) this.playSynthFallback(fallbackSynth); });
+  }
+  stopSfx() {
+    if (!this.sfxList) return;
+    this.sfxList.forEach(a => { try { a.pause(); } catch (e) {} });
+    this.sfxList.clear();
+  }   // efek suara singkat: TIDAK mematikan musik/ambience yang sedang jalan
+  playSynthFallback(type) {
+    if (!type) return;
+    this.initCtx();
+    if (type === "ding") {
+      this.tone(880, 0.12, "sine", 0.3);
+      setTimeout(() => this.tone(1318.5, 0.35, "sine", 0.3), 110);
+    } else if (type === "pinjol") {
+      [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => setTimeout(() => this.tone(f, 0.18, "triangle", 0.28), i * 140));
+    } else if (type === "cricket") {
+      const chirp = () => {
+        for (let i = 0; i < 4; i++) setTimeout(() => this.tone(4200, 0.04, "sine", 0.05), i * 65);
+      };
+      chirp();
+      this.activeLoop = setInterval(chirp, 1600);
+    } else if (type === "phone") {
+      const ring = () => {
+        for (let i = 0; i < 8; i++) setTimeout(() => this.tone(i % 2 === 0 ? 440 : 480, 0.07, "square", 0.16), i * 85);
+      };
+      ring();
+      this.activeLoop = setInterval(ring, 2200);
+    } else if (type === "piano" || type === "prolog") {
+      const chords = [[261.63,329.63,392.00],[220.00,261.63,329.63],[174.61,220.00,261.63],[196.00,246.94,293.66]];
+      let step = 0;
+      const run = () => {
+        chords[step % chords.length].forEach((f, idx) => setTimeout(() => this.tone(f, 1.8, "sine", 0.11), idx * 220));
+        step++;
+      };
+      run();
+      this.activeLoop = setInterval(run, 2600);
+    } else if (type === "xmas") {
+      const mel = [329.63,329.63,329.63,329.63,329.63,329.63,329.63,392.00,261.63,293.66,329.63];
+      let i = 0;
+      const run = () => { this.tone(mel[i % mel.length], 0.35, "triangle", 0.13); i++; };
+      run();
+      this.activeLoop = setInterval(run, 480);
+    }
+  }
+  tone(freq, dur, type = "sine", vol = 0.2) {
+    if (!this.ctx) return;
+    const osc = this.ctx.createOscillator();
+    const g = this.ctx.createGain();
+    osc.type = type;
+    osc.frequency.value = freq;
+    g.gain.setValueAtTime(0.001, this.ctx.currentTime);
+    g.gain.exponentialRampToValueAtTime(vol, this.ctx.currentTime + 0.02);
+    g.gain.exponentialRampToValueAtTime(0.0001, this.ctx.currentTime + dur);
+    osc.connect(g); g.connect(this.ctx.destination);
+    osc.start(); osc.stop(this.ctx.currentTime + dur + 0.03);
+  }
+}
+
+const audioEngine = new StageAudioEngine();
+
+// ============================================================================
+// SCENE DEFINITIONS MAPPED TO YOUR ACTUAL GOOGLE DRIVE FOLDER
+// ============================================================================
+const SCENES = [
+  {
+    id: "prolog",
+    tag: "0. PROLOG",
+    name: "Panggung Gelap & Narator",
+    sub: "Layar hitam pekat + musik pembuka",
+    driveStatus: "empty",
+    driveBadge: "Layar Hitam",
+    script: "NARATOR: Selamat malam, saudara-saudara terkasih. Mari kita masuk ke sebuah Kebun Kelapa Sawit, tempat pemanen bernama Pak Horas tinggal bersama istrinya, Mama Duma, dan anak mereka, Duma...\n\n[Begitu Narator selesai: 'Mari kita bercermin bersama', klik Adegan 1 di sebelah kiri]",
+    slots: [
+      { key: "aud_prolog", label: "Musik Prolog (.mp3)", driveKey: null, folderMatch: "", fileMatch: ["secret place", "prolog", "newjtwbis3q"] }
+    ],
+    initStage: () => showBlackStage(),
+    actions: [
+      { label: "▶ Putar Musik Prolog", badge: "AUDIO", ready: false, desc: "Instrumental lembut pembuka narasi", run: (btn) => toggleAudioBtn(btn, "aud_prolog", null, "prolog", true, 0.35) },
+      { label: "⏹ Hentikan Musik", badge: "STOP", ready: true, desc: "Matikan audio sebelum pindah Adegan 1", run: () => audioEngine.stopAll() }
+    ]
+  },
+  {
+    id: "adegan1",
+    tag: "ADEGAN 1",
+    name: "Aula Rumah & Iklan Pinjol",
+    sub: "Aula Rumah.png/mov + Jangkrik.mp3 + Halaman rumah.png",
+    driveStatus: "drive",
+    driveBadge: "4 File Asli",
+    script: "1. Latar otomatis memakai file asli 'Aula Rumah.png' dari folder Adegan 1 (atau klik tombol Video jika ingin memakai 'Aula Rumah.mov').\n2. Klik 'Suara Jangkrik dan Kodok.mp3' untuk ambience malam.\n3. Saat Narator bahas iklan pinjol: klik 'Iklan Dana Kilat (8 dtk)' → otomatis hilang setelah 8 detik.\n4. Saat Horas foto KTP+HP: klik 'Notifikasi HP Cair (5 dtk)' → otomatis hilang setelah 5 detik.\n5. Penutup adegan: klik 'Halaman rumah.png'.",
+    slots: [
+      { key: "aula_rumah_png", label: "Aula Rumah.png", driveKey: "aula_rumah_png", folderMatch: "adegan 1", fileMatch: ["aula rumah.png"] },
+      { key: "aula_rumah_mov", label: "Aula Rumah.mov", driveKey: "aula_rumah_mov", folderMatch: "adegan 1", fileMatch: ["aula rumah.mov"] },
+      { key: "suara_jangkrik", label: "Suara Jangkrik dan Kodok.mp3", driveKey: "suara_jangkrik", folderMatch: "adegan 1", fileMatch: ["jangkrik", "kodok"] },
+      { key: "halaman_rumah_png", label: "Halaman rumah.png", driveKey: "halaman_rumah_png", folderMatch: "adegan 1", fileMatch: ["halaman rumah"] },
+      { key: "vid_pinjol", label: "Video Iklan Pinjol (.mp4)", driveKey: null, folderMatch: "adegan 1", fileMatch: ["pinjol", "dana kilat"] },
+      { key: "aud_notif_hp", label: "Suara Notifikasi HP Cair (.mp3)", driveKey: null, folderMatch: "adegan 1", fileMatch: ["notif", "cair"] }
+    ],
+    initStage: () => showDriveImage("aula_rumah_png"),
+    actions: [
+      { label: "🖼️ BG: Aula Rumah.png", badge: "ASLI DRIVE", ready: true, desc: "Gambar asli dari folder Adegan 1", run: () => showDriveImage("aula_rumah_png") },
+      { label: "🎞️ Video BG: Aula Rumah.mov", badge: "ASLI DRIVE", ready: true, desc: "Video latar bergerak dari folder Adegan 1", run: () => showDriveVideo("aula_rumah_mov") },
+      { label: "🦗 Suara Jangkrik dan Kodok.mp3", badge: "ASLI DRIVE", ready: true, desc: "Audio asli dari folder Adegan 1 (Loop)", run: (btn) => toggleAudioBtn(btn, "suara_jangkrik", "suara_jangkrik", "cricket", true, 0.28) },
+      { label: "📱 Iklan Pinjol: Dana Kilat", badge: "8 DETIK", ready: false, desc: "Pop-up 8 dtk lalu kembali ke Aula Rumah", run: () => triggerPinjolAd(8) },
+      { label: "🔔 Notifikasi HP Cair", badge: "5 DETIK", ready: false, desc: "Pop-up 5 dtk + suara notifikasi (jika file sudah dimuat)", run: () => triggerPhoneNotif(5) },
+      { label: "🔊 Tes Suara Notifikasi HP", badge: "SFX", ready: false, desc: "Putar suara notifikasi saja (tanpa pop-up)", run: () => audioEngine.sfxFile("aud_notif_hp", "ding", 0.8) },
+      { label: "🏍️ BG: Halaman rumah.png", badge: "ASLI DRIVE", ready: true, desc: "Gambar asli penutup Adegan 1", run: () => { audioEngine.stopAll(); showDriveImage("halaman_rumah_png"); } }
+    ]
+  },
+  {
+    id: "adegan2",
+    tag: "ADEGAN 2",
+    name: "Ancak Panen & Excellence",
+    sub: "Ancak Panen.png + Excellence.png (Asli Drive)",
+    driveStatus: "partial",
+    driveBadge: "2 File Asli",
+    script: "Latar otomatis memakai file asli 'Ancak Panen.png' dari folder Adegan 2.\n• Tombol #5 ('Excellence.png') sudah memakai file PNG asli dari Drive Anda (tampil 5 detik lalu hilang otomatis).\n• Tombol #1, #2, #3, #4, #6 belum ada file PNG-nya di Drive sehingga menampilkan kartu teks otomatis 5 detik.",
+    slots: [
+      { key: "ancak_panen_png", label: "Ancak Panen.png", driveKey: "ancak_panen_png", folderMatch: "adegan 2", fileMatch: ["ancak panen"] },
+      { key: "pop_owners", label: "Owner's Mindset (.png)", driveKey: null, folderMatch: "adegan 2", fileMatch: ["owner"] },
+      { key: "pop_golean", label: "Go Lean (.png)", driveKey: null, folderMatch: "adegan 2", fileMatch: ["lean"] },
+      { key: "pop_gogreen", label: "Go Green (.png)", driveKey: null, folderMatch: "adegan 2", fileMatch: ["green"] },
+      { key: "pop_risk", label: "Management Risk (.png)", driveKey: null, folderMatch: "adegan 2", fileMatch: ["risk"] },
+      { key: "excellence_png", label: "Excellence.png", driveKey: "excellence_png", folderMatch: "adegan 2", fileMatch: ["excellence"] },
+      { key: "pop_net2", label: "Networking (.png)", driveKey: null, folderMatch: "adegan 2", fileMatch: ["network"] }
+    ],
+    initStage: () => showDriveImage("ancak_panen_png"),
+    actions: [
+      { label: "1. Owner's Mindset", badge: "5 DETIK", ready: false, desc: "Belum ada PNG di Drive (Kartu teks 5 dtk)", run: () => triggerValuePopup("3 ON 3 • CORE VALUE", "OWNER'S MINDSET", "Merawat ancak panen sepenuh hati seperti kebun milik sendiri.", "pop_owners", null, 5) },
+      { label: "2. Go Lean", badge: "5 DETIK", ready: false, desc: "Belum ada PNG di Drive (Kartu teks 5 dtk)", run: () => triggerValuePopup("5G • PTPN GROUP", "GO LEAN", "Bekerja efektif dan ringkas dari ujung ancak langsung ke TPH.", "pop_golean", null, 5) },
+      { label: "3. Go Green", badge: "5 DETIK", ready: false, desc: "Belum ada PNG di Drive (Kartu teks 5 dtk)", run: () => triggerValuePopup("5G • PTPN GROUP", "GO GREEN", "Menjaga kelestarian kebun dengan menyusun pelepah di gawangan mati.", "pop_gogreen", null, 5) },
+      { label: "4. Management Risk", badge: "5 DETIK", ready: false, desc: "Belum ada PNG di Drive (Kartu teks 5 dtk)", run: () => triggerValuePopup("3 ON 3 • FORESIGHT", "MANAGEMENT RISK", "Memperhitungkan risiko pinjaman dan beban tagihan sebelum masalah datang.", "pop_risk", null, 5) },
+      { label: "5. Excellence.png", badge: "ASLI DRIVE • 5s", ready: true, desc: "Gambar PNG asli dari folder Adegan 2", run: () => triggerValuePopup("3 ON 3 • PERFORMANCE", "EXCELLENCE", "Menjaga standar mutu panen unggul.", "excellence_png", "excellence_png", 5) },
+      { label: "6. Networking", badge: "5 DETIK", ready: false, desc: "Belum ada PNG di Drive (Kartu teks 5 dtk)", run: () => triggerValuePopup("3 ON 3 • SYNERGY", "NETWORKING", "Bekerja sebagai satu tim yang saling membantu dan menguatkan di kebun.", "pop_net2", null, 5) }
+    ]
+  },
+  {
+    id: "adegan3",
+    tag: "ADEGAN 3",
+    name: "Pondasi Marpoken & Telepon",
+    sub: "Folder Adegan 3 di Drive masih kosong",
+    driveStatus: "empty",
+    driveBadge: "Kosong di Drive",
+    script: "Folder 'Adegan 3' di Google Drive Anda saat ini masih kosong (belum ada foto Pondasi Marpoken maupun audio dering telepon).\n• Klik 'Dering Telepon Penagih' untuk membunyikan dering telepon.\n• Klik 'Angkat / Matikan Dering' saat Horas mengangkat telepon.",
+    slots: [
+      { key: "bg_adegan3", label: "Foto Pondasi Marpoken (.png)", driveKey: null, folderMatch: "adegan 3", fileMatch: ["marpoken", "cakru", "sopo"] },
+      { key: "aud_phone3", label: "Dering Telepon (.mp3)", driveKey: null, folderMatch: "adegan 3", fileMatch: ["telpon", "telepon", "dering", "ring"] }
+    ],
+    initStage: () => showDriveOrEmpty("bg_adegan3", null, "ADEGAN 3 • PONDASI MARPOKEN", "Folder 'Adegan 3' di Google Drive masih kosong. Silakan unggah foto Pondasi Marpoken ke Drive atau muat file lokal di kanan."),
+    actions: [
+      { label: "📞 Dering Telepon Penagih", badge: "LOOP", ready: false, desc: "Bunyi dering telepon masuk", run: (btn) => toggleAudioBtn(btn, "aud_phone3", null, "phone", true, 0.35) },
+      { label: "📴 Angkat / Matikan Dering", badge: "STOP", ready: true, desc: "Hentikan bunyi dering telepon", run: () => audioEngine.stopAll() }
+    ]
+  },
+  {
+    id: "adegan4",
+    tag: "ADEGAN 4",
+    name: "Godaan di TPH (Senja)",
+    sub: "TPH.png (Asli dari folder Adegan 4)",
+    driveStatus: "drive",
+    driveBadge: "1 File Asli",
+    script: "Latar otomatis memakai file asli 'TPH.png' dari folder Adegan 4.\nTersedia tombol 'Mode Senja' jika ingin memberi nuansa cahaya sore menjelang gelap di atas foto TPH.",
+    slots: [
+      { key: "tph_adegan4_png", label: "TPH.png (Folder Adegan 4)", driveKey: "tph_adegan4_png", folderMatch: "adegan 4", fileMatch: ["tph"] }
+    ],
+    initStage: () => showDriveImage("tph_adegan4_png"),
+    actions: [
+      { label: "🖼️ TPH.png (Asli Original)", badge: "ASLI DRIVE", ready: true, desc: "Tampilkan foto TPH.png sesuai warna asli", run: () => showDriveImage("tph_adegan4_png", "") },
+      { label: "🌅 TPH.png + Nuansa Senja", badge: "FILTER SORE", ready: true, desc: "Tambahkan cahaya sore menjelang gelap", run: () => showDriveImage("tph_adegan4_png", "dusk") }
+    ]
+  },
+  {
+    id: "adegan5",
+    tag: "ADEGAN 5",
+    name: "Ancak Malam & Go Secure",
+    sub: "TPH.png + Go Secure.png (Asli Drive)",
+    driveStatus: "drive",
+    driveBadge: "2 File Asli",
+    script: "1. Latar memakai 'TPH.png' dari folder Adegan 5 (dengan mode gelap malam).\n2. Saat Mandor berkata: 'kami perketat penjagaan aset kebun, ronda malam bersama satpam (Go Secure)' → Klik 'Go Secure.png (5 Detik)' untuk memunculkan gambar asli 'Go Secure.png' selama 5 detik.",
+    slots: [
+      { key: "tph_adegan5_png", label: "TPH.png (Folder Adegan 5)", driveKey: "tph_adegan5_png", folderMatch: "adegan 5", fileMatch: ["tph", "malam"] },
+      { key: "go_secure_png", label: "Go Secure.png (Folder Adegan 5)", driveKey: "go_secure_png", folderMatch: "adegan 5", fileMatch: ["secure"] }
+    ],
+    initStage: () => showDriveImage("tph_adegan5_png", "night"),
+    actions: [
+      { label: "🌙 TPH.png (Mode Malam)", badge: "ASLI DRIVE", ready: true, desc: "Foto TPH folder Adegan 5 (nuansa malam)", run: () => showDriveImage("tph_adegan5_png", "night") },
+      { label: "☀️ TPH.png (Terang Asli)", badge: "ASLI DRIVE", ready: true, desc: "Foto TPH folder Adegan 5 tanpa filter gelap", run: () => showDriveImage("tph_adegan5_png", "") },
+      { label: "🛡️ Pop-up: Go Secure.png", badge: "ASLI DRIVE • 5s", ready: true, desc: "Gambar PNG asli dari folder Adegan 5", run: () => triggerValuePopup("5G • KEAMANAN ASET", "GO SECURE", "Memperketat penjagaan aset perusahaan.", "go_secure_png", "go_secure_png", 5) }
+    ]
+  },
+  {
+    id: "adegan6",
+    tag: "ADEGAN 6",
+    name: "Ruangan Asisten (SP III)",
+    sub: "Ruangan Asisten.png (Asli folder Adegan 6)",
+    driveStatus: "drive",
+    driveBadge: "1 File Asli",
+    script: "Latar otomatis menampilkan file asli 'Ruangan Asisten.png' dari folder Adegan 6 selama dialog pemberian Surat Peringatan Ketiga (SP III) kepada Pak Horas.",
+    slots: [
+      { key: "ruang_asisten_png", label: "Ruangan Asisten.png", driveKey: "ruang_asisten_png", folderMatch: "adegan 6", fileMatch: ["asisten", "kantor"] }
+    ],
+    initStage: () => showDriveImage("ruang_asisten_png"),
+    actions: [
+      { label: "🏢 BG: Ruangan Asisten.png", badge: "ASLI DRIVE", ready: true, desc: "Gambar asli dari folder Adegan 6", run: () => showDriveImage("ruang_asisten_png") }
+    ]
+  },
+  {
+    id: "adegan7",
+    tag: "ADEGAN 7",
+    name: "Pengakuan & Doa di Rumah",
+    sub: "Aula Rumah.png (Adegan 1) • Folder 7 masih kosong",
+    driveStatus: "partial",
+    driveBadge: "BG Adegan 1",
+    script: "1. Latar menggunakan kembali file asli 'Aula Rumah.png' dari Adegan 1.\n2. Folder 'Adegan 7' di Drive saat ini masih kosong (lagu 'Goodness of God' & dering telepon belum diunggah).\n3. Klik 'Putar Lagu Doa' saat Horas berdoa, lalu 'Dering Telepon' setelah 'Amin'.",
+    slots: [
+      { key: "aula_rumah_png", label: "Aula Rumah.png (Dari Adegan 1)", driveKey: "aula_rumah_png", folderMatch: "adegan 1", fileMatch: ["aula rumah.png"] },
+      { key: "aud_goodness", label: "Goodness of God (.mp3)", driveKey: null, folderMatch: "adegan 7", fileMatch: ["goodness", "doa"] },
+      { key: "aud_phone7", label: "Dering Telepon (.mp3)", driveKey: null, folderMatch: "adegan 7", fileMatch: ["telpon", "telepon", "dering"] }
+    ],
+    initStage: () => showDriveImage("aula_rumah_png"),
+    actions: [
+      { label: "🎹 Putar Lagu Doa", badge: "AUDIO", ready: false, desc: "Goodness of God (belum ada MP3 di Drive)", run: (btn) => toggleAudioBtn(btn, "aud_goodness", null, "piano", true, 0.3) },
+      { label: "📞 Dering Telepon Mandor", badge: "SFX", ready: false, desc: "Bunyi telepon setelah keluarga ucap 'Amin'", run: (btn) => toggleAudioBtn(btn, "aud_phone7", null, "phone", true, 0.35) },
+      { label: "⏹ Hentikan Semua Suara", badge: "STOP", ready: true, desc: "Matikan audio / dering telepon", run: () => audioEngine.stopAll() }
+    ]
+  },
+  {
+    id: "adegan8",
+    tag: "ADEGAN 8",
+    name: "Aula Dekorasi Natal",
+    sub: "Aula dengan dekorasi Natal.png (Asli Drive)",
+    driveStatus: "partial",
+    driveBadge: "1 File Asli",
+    script: "1. Latar otomatis memakai file asli 'Aula dengan dekorasi Natal.png' dari folder Adegan 8 (tersedia tombol Zoom Panggung sesuai catatan).\n2. File musik Natal serta kartu pop-up 'Go Beyond', 'Networking', dan 'Logo 3on3' belum ada di folder Adegan 8 Drive sehingga memakai kartu teks otomatis 5 detik.",
+    slots: [
+      { key: "aula_natal_png", label: "Aula dengan dekorasi Natal.png", driveKey: "aula_natal_png", folderMatch: "adegan 8", fileMatch: ["aula dengan dekorasi", "dekorasi natal"] },
+      { key: "aud_natal", label: "Musik Natal (.mp3)", driveKey: null, folderMatch: "adegan 8", fileMatch: ["natal", "christmas"] },
+      { key: "pop_gobeyond", label: "Go Beyond (.png)", driveKey: null, folderMatch: "adegan 8", fileMatch: ["beyond"] },
+      { key: "pop_net8", label: "Networking (.png)", driveKey: null, folderMatch: "adegan 8", fileMatch: ["network"] },
+      { key: "pop_logo3on3", label: "Logo 3on3 (.png)", driveKey: null, folderMatch: "adegan 8", fileMatch: ["3on3", "logo"] }
+    ],
+    initStage: () => showDriveImage("aula_natal_png", "zoom"),
+    actions: [
+      { label: "🔍 Aula Natal (Zoom Panggung)", badge: "ASLI DRIVE", ready: true, desc: "Area panggung didekatkan sesuai catatan", run: () => showDriveImage("aula_natal_png", "zoom") },
+      { label: "🖼️ Aula Natal (Full Utuh)", badge: "ASLI DRIVE", ready: true, desc: "Tampilan penuh tanpa zoom", run: () => showDriveImage("aula_natal_png", "") },
+      { label: "🎄 Musik Natal Lembut", badge: "AUDIO", ready: false, desc: "Belum ada MP3 di Drive (Audio bawaan)", run: (btn) => toggleAudioBtn(btn, "aud_natal", null, "xmas", true, 0.22) },
+      { label: "🚀 1. Go Beyond", badge: "5 DETIK", ready: false, desc: "Belum ada PNG di Drive (Kartu teks 5 dtk)", run: () => triggerValuePopup("5G • PTPN GROUP", "GO BEYOND", "Tidak sekadar menyelesaikan tugas, tetapi memberi kontribusi melampaui harapan.", "pop_gobeyond", null, 5) },
+      { label: "🤝 2. Networking", badge: "5 DETIK", ready: false, desc: "Belum ada PNG di Drive (Kartu teks 5 dtk)", run: () => triggerValuePopup("3 ON 3 • SYNERGY", "NETWORKING", "Kebun kuat karena seluruh tim saling terhubung, peduli, dan bekerja bersama.", "pop_net8", null, 5) },
+      { label: "🏆 3. Logo 3on3 PTPN", badge: "5 DETIK", ready: false, desc: "Belum ada PNG di Drive (Kartu teks 5 dtk)", run: () => triggerValuePopup("TRANSFORMASI BUDAYA", "3 ON 3 • PTPN GROUP", "Owner's Mindset • Networking • Excellence • 5G (Go Lean, Go Green, Go AI, Go Secure, Go Beyond)", "pop_logo3on3", null, 5) }
+    ]
+  },
+  {
+    id: "postcredit",
+    tag: "POST-CREDIT",
+    name: "Kembali-Pulang-Post-Credit.mov",
+    sub: "Video penutup asli dari folder Post Credit",
+    driveStatus: "drive",
+    driveBadge: "1 Video Asli",
+    script: "Memutar langsung file asli 'Kembali-Pulang-Post-Credit.mov' dari folder Post Credit Google Drive Anda.\nDiputar tepat saat semua pemain berjajar mengucapkan Selamat Natal.\nSetelah selesai, tekan tombol [B] untuk layar hitam penutup.",
+    slots: [
+      { key: "post_credit_mov", label: "Kembali-Pulang-Post-Credit.mov", driveKey: "post_credit_mov", folderMatch: "post credit", fileMatch: ["post-credit", "post credit", "kembali-pulang"] }
+    ],
+    initStage: () => showDriveVideo("post_credit_mov"),
+    actions: [
+      { label: "🎬 Putar Kembali-Pulang-Post-Credit.mov", badge: "ASLI DRIVE", ready: true, desc: "Video asli dari folder Post Credit", run: () => showDriveVideo("post_credit_mov") }
+    ]
+  }
+];
+
+// ============================================================================
+// STATE & STAGE RENDERERS
+// ============================================================================
+let currentSceneIdx = 0;
+let isBlackout = false;
+let popupTimeout = null;
+let countdownInterval = null;
+let projectorWin = null;
+
+function renderSidebar() {
+  const list = document.getElementById("scene-list");
+  list.innerHTML = `<div class="sidebar-title">Urutan Babak (Klik Pindah)</div>`;
+  SCENES.forEach((sc, idx) => {
+    const btn = document.createElement("button");
+    btn.className = "scene-btn" + (idx === currentSceneIdx ? " active" : "");
+    btn.innerHTML = `
+      <div class="sc-top">
+        <span class="sc-tag">${sc.tag}</span>
+        <span class="sc-pill ${sc.driveStatus}">${sc.driveBadge}</span>
+      </div>
+      <div class="sc-name">${sc.name}</div>
+      <div class="sc-sub">${sc.sub}</div>
+    `;
+    btn.onclick = () => selectScene(idx);
+    list.appendChild(btn);
+  });
+}
+
+function selectScene(idx) {
+  currentSceneIdx = idx;
+  audioEngine.stopAll();
+  audioEngine.stopSfx();
+  clearPopup();
+
+  const sc = SCENES[idx];
+  document.getElementById("current-scene-label").textContent = `${sc.tag} — ${sc.name}`;
+  document.getElementById("deck-title").textContent = `Kontrol Aksi: ${sc.tag} (${sc.name})`;
+  document.getElementById("script-cue").textContent = sc.script;
+
+  sc.initStage();
+
+  // Render Action Buttons
+  const grid = document.getElementById("action-grid");
+  grid.innerHTML = "";
+  sc.actions.forEach(act => {
+    const b = document.createElement("button");
+    b.className = "cue-btn " + (act.ready ? "drive-ready" : "missing-drive");
+    b.innerHTML = `
+      <div class="cb-top"><span>${act.label}</span><span class="cb-badge">${act.badge}</span></div>
+      <div class="cb-desc">${act.desc}</div>
+    `;
+    b.onclick = () => act.run(b);
+    grid.appendChild(b);
+  });
+
+  // Render File Slots Panel
+  const slotsEl = document.getElementById("asset-slots");
+  slotsEl.innerHTML = "";
+  sc.slots.forEach(sl => {
+    const hasLocal = !!localOverrides[sl.key];
+    const hasDrive = !!sl.driveKey;
+    const nm = localMeta[sl.key] ? localMeta[sl.key].name : "";
+    const isPkg = !!(localMeta[sl.key] && localMeta[sl.key].packaged);
+    const statusText = hasLocal ? (isPkg ? `📦 Dari folder assets${nm ? " — " + esc(nm) : ""}` : `💾 Tersimpan di browser ini${nm ? " — " + esc(nm) : ""}`) : hasDrive ? "✅ Asli dari Google Drive" : "⏳ Belum ada di folder Drive";
+    const statusClass = (hasLocal || hasDrive) ? "ok" : "wait";
+
+    const row = document.createElement("div");
+    row.className = "asset-item";
+    row.innerHTML = `
+      <div class="asset-row-top">
+        <span class="asset-name">${sl.label}</span>
+        <span style="display:flex; gap:4px;">
+          <label class="mini-upload">Pilih File<input type="file" ${sl.accept ? `accept="${sl.accept}"` : ""} style="display:none" /></label>
+          ${hasLocal && !isPkg ? `<button class="mini-upload" data-del="1">Hapus</button>` : ""}
+        </span>
+      </div>
+      <div class="asset-status ${statusClass}">${statusText}</div>
+    `;
+    row.querySelector("input").onchange = async (e) => {
+      const f = e.target.files[0];
+      if (f) {
+        const ok = await saveLocalFile(sl.key, f);
+        if (ok) toast("💾 File tersimpan otomatis.");
+        selectScene(currentSceneIdx);
+      }
+    };
+    const delBtn = row.querySelector("[data-del]");
+    if (delBtn) delBtn.onclick = () => removeLocalFile(sl.key);
+    slotsEl.appendChild(row);
+  });
+
+  renderSidebar();
+}
+
+const STAGE_W = 960, STAGE_H = 540, FADE_MS = 900;
+const ENTER_SEL = ".stage-bg-img, .stage-bg-video, .stage-bg-iframe, .stage-night-tint, .stage-dusk-tint, .empty-stage-notice";
+
+// Mengganti latar dengan transisi crossfade (dipakai di panggung utama & layar proyektor)
+function swapBg(container, html) {
+  const doc = container.ownerDocument;
+  if (container._swapTimer) clearTimeout(container._swapTimer);
+  container.querySelectorAll(":scope > .stage-out").forEach(n => n.remove());
+  const out = doc.createElement("div");
+  out.className = "stage-out";
+  Array.from(container.children).forEach(ch => {
+    if (ch.classList.contains("popup-overlay") || ch.tagName === "IFRAME") { ch.remove(); return; }
+    ch.classList.remove("enter");
+    if (ch.tagName === "VIDEO") { try { ch.pause(); } catch (e) {} }
+    out.appendChild(ch);
+  });
+  container.innerHTML = html;
+  container.querySelectorAll(ENTER_SEL).forEach(el => el.classList.add("enter"));
+  if (out.children.length) container.insertBefore(out, container.firstChild);
+  container._swapTimer = setTimeout(() => {
+    container.querySelectorAll(":scope > .stage-out").forEach(n => n.remove());
+    container.querySelectorAll(".enter").forEach(n => n.classList.remove("enter"));
+  }, FADE_MS + 80);
+}
+
+function fitStage() {
+  const w = document.getElementById("stage-wrapper");
+  const c = document.getElementById("stage-canvas");
+  if (!w || !c) return;
+  const W = w.clientWidth, H = w.clientHeight;
+  if (!W || !H) return;
+  const k = Math.min(W / STAGE_W, H / STAGE_H);
+  c.style.transform = `translate(${(W - STAGE_W * k) / 2}px, ${(H - STAGE_H * k) / 2}px) scale(${k})`;
+}
+new ResizeObserver(fitStage).observe(document.getElementById("stage-wrapper"));
+window.addEventListener("resize", fitStage);
+
+function setStageHTML(html) {
+  swapBg(document.getElementById("stage-canvas"), html);
+  syncProjector();
+}
+
+function showBlackStage() {
+  setStageHTML(`<div class="popup-overlay" id="popup-layer"></div>`);
+}
+
+function showDriveOrEmpty(slotKey, driveKey, title, subtitle) {
+  if (localOverrides[slotKey] || (driveKey && DRIVE_FILES[driveKey])) {
+    showDriveImage(driveKey || slotKey);
+  } else {
+    // Layar penonton tetap hitam bersih; pemberitahuan hanya muncul di panel operator
+    showBlackStage();
+    toast("ℹ️ " + title + ": foto belum ada, layar penonton dibiarkan hitam. Muat file lewat panel kanan jika perlu.");
+  }
+}
+
+function showDriveImage(key, mode = "") {
+  const localUrl = localOverrides[key];
+  const fileObj = DRIVE_FILES[key];
+  const primarySrc = localUrl ? localUrl : driveImgPrimary(fileObj.id);
+  const fallbackSrc = localUrl ? localUrl : driveImgFallback(fileObj.id);
+
+  const tint = mode === "night" ? `<div class="stage-night-tint"></div>` :
+               mode === "dusk" ? `<div class="stage-dusk-tint"></div>` : "";
+  const zoomClass = mode === "zoom" ? "stage-bg-zoom" : "";
+
+  setStageHTML(`
+    <img class="stage-bg-img ${zoomClass}"
+         src="${primarySrc}"
+         onerror="if(this.src !== '${fallbackSrc}'){ this.src='${fallbackSrc}'; } else { this.style.visibility='hidden'; }"
+         alt="${fileObj ? fileObj.name : key}" />
+    ${tint}
+    <div class="popup-overlay" id="popup-layer"></div>
+  `);
+}
+
+function showDriveVideo(key) {
+  const localUrl = localOverrides[key];
+  const fileObj = DRIVE_FILES[key];
+  if (localUrl) {
+    setStageHTML(`
+      <video class="stage-bg-video" src="${localUrl}" autoplay controls playsinline></video>
+      <div class="popup-overlay" id="popup-layer"></div>
+    `);
+  } else if (fileObj) {
+    toast("⚠️ Video ini diputar lewat pemutar Google Drive: butuh internet dan harus klik ▶ di layar. Untuk hasil terbaik di proyektor, muat file MP4 lewat panel kanan.");
+    setStageHTML(`
+      <iframe class="stage-bg-iframe" src="${driveVideoEmbed(fileObj.id)}" allow="autoplay; fullscreen" allowfullscreen></iframe>
+      <div class="popup-overlay" id="popup-layer"></div>
+    `);
+  }
+}
+
+function toggleAudioBtn(btn, slotKey, driveKey, fallbackSynth, loop, vol) {
+  const wasPlaying = btn.classList.contains("playing");
+  audioEngine.stopAll();
+  if (!wasPlaying) {
+    audioEngine.play(slotKey, driveKey, fallbackSynth, loop, vol);
+    btn.classList.add("playing");   // ditambahkan SETELAH play(), karena play() memanggil stopAll() yang menghapus kelas ini
+  }
+}
+
+// ============================================================================
+// TIMED POP-UPS (5s / 8s AUTO RETURN TO REAL DRIVE BACKGROUND)
+// ============================================================================
+function startPopupTimer(seconds, overlayHtml) {
+  clearPopup();
+  const layer = document.getElementById("popup-layer");
+  if (!layer) return;
+  layer.innerHTML = overlayHtml;
+  requestAnimationFrame(() => {
+    layer.classList.add("visible");
+    syncProjector();
+  });
+
+  let remaining = seconds;
+  const pill = document.getElementById("popup-timer");
+  pill.textContent = `⏱️ Otomatis kembali: ${remaining.toFixed(1)} dtk`;
+  pill.classList.add("show");
+
+  countdownInterval = setInterval(() => {
+    remaining -= 0.1;
+    if (remaining <= 0) clearPopup();
+    else pill.textContent = `⏱️ Otomatis kembali: ${remaining.toFixed(1)} dtk`;
+  }, 100);
+
+  popupTimeout = setTimeout(() => clearPopup(), seconds * 1000);
+}
+
+function clearPopup() {
+  if (popupTimeout) { clearTimeout(popupTimeout); popupTimeout = null; }
+  if (countdownInterval) { clearInterval(countdownInterval); countdownInterval = null; }
+  const pill = document.getElementById("popup-timer");
+  if (pill) pill.classList.remove("show");
+  const layer = document.getElementById("popup-layer");
+  if (layer) {
+    layer.classList.remove("visible");
+    syncProjector();
+    setTimeout(() => {
+      if (layer && !layer.classList.contains("visible")) {
+        layer.innerHTML = "";
+        syncProjector();
+      }
+    }, 320);
+  }
+}
+
+function triggerPinjolAd(seconds = 8) {
+  audioEngine.sfx("pinjol");
+  const localVid = localOverrides.vid_pinjol;
+  const html = localVid
+    ? `<div class="popup-img-wrap"><video src="${localVid}" autoplay playsinline style="max-height:410px; border-radius:16px;"></video></div>`
+    : `<div class="pinjol-box">
+        <div class="pinjol-badge">⚡ IKLAN APLIKASI PINJAMAN ONLINE</div>
+        <div class="pinjol-title">DANA KILAT</div>
+        <div class="pinjol-highlight">CAIR DALAM 3 MENIT!</div>
+        <div class="pinjol-features">
+          <span class="pinjol-pill">🪪 Cukup Foto KTP</span>
+          <span class="pinjol-pill">🔓 Tanpa Jaminan</span>
+          <span class="pinjol-pill">💰 Limit s.d. Rp 15 Juta</span>
+        </div>
+        <div class="pinjol-tagline">“Wujudkan Impian Hari Ini, Bayar Nanti!”</div>
+      </div>`;
+  startPopupTimer(seconds, html);
+}
+
+function triggerPhoneNotif(seconds = 5) {
+  audioEngine.sfxFile("aud_notif_hp", "ding", 0.8);
+  const html = `
+    <div class="notif-phone">
+      <div class="notif-icon">Rp</div>
+      <div>
+        <div class="notif-app">DANA KILAT • BARU SAJA</div>
+        <div class="notif-head">Selamat! Dana Rp 10.000.000 Berhasil Cair</div>
+        <div class="notif-body">Dana telah ditransfer ke rekening Anda. Cek saldo sekarang!</div>
+      </div>
+    </div>`;
+  startPopupTimer(seconds, html);
+}
+
+function triggerValuePopup(kicker, title, subtitle, slotKey, driveKey, seconds = 5) {
+  audioEngine.sfx("ding");
+  const localImg = localOverrides[slotKey];
+  const fileObj = driveKey ? DRIVE_FILES[driveKey] : null;
+
+  if (localImg || fileObj) {
+    const primarySrc = localImg ? localImg : driveImgPrimary(fileObj.id);
+    const fallbackSrc = localImg ? localImg : driveImgFallback(fileObj.id);
+    const html = `
+      <div class="popup-img-wrap">
+        <img src="${primarySrc}"
+             onerror="if(this.src !== '${fallbackSrc}'){ this.src='${fallbackSrc}'; } else { this.style.visibility='hidden'; }"
+             alt="${title}" />
+      </div>`;
+    startPopupTimer(seconds, html);
+  } else {
+    const html = `
+      <div class="value-card">
+        <div class="vc-kicker">${kicker}</div>
+        <div class="vc-title">${title}</div>
+        <div class="vc-sub">${subtitle}</div>
+      </div>`;
+    startPopupTimer(seconds, html);
+  }
+}
+
+// ============================================================================
+// BLACKOUT & DUAL-WINDOW PROJECTOR SYNC
+// ============================================================================
+function toggleBlackout() {
+  isBlackout = !isBlackout;
+  const curtain = document.getElementById("blackout-curtain");
+  const btn = document.getElementById("btn-blackout");
+  const status = document.getElementById("live-status");
+
+  if (isBlackout) {
+    curtain.classList.add("active");
+    btn.classList.add("active");
+    btn.textContent = "💡 NYALAKAN LAYAR [B]";
+    status.textContent = "⬛ LAYAR HITAM (BLACKOUT)";
+    status.classList.add("blackout");
+  } else {
+    curtain.classList.remove("active");
+    btn.classList.remove("active");
+    btn.textContent = "⬛ MATIKAN LAYAR [B]";
+    status.textContent = "● TAYANG DI LAYAR";
+    status.classList.remove("blackout");
+  }
+  syncProjector();
+}
+
+let lastBgHtml = null, lastPopHtml = null;
+
+function openProjectorWindow() {
+  projectorWin = window.open("", "LayarProyektorDramaNatal", "width=1280,height=720");
+  if (!projectorWin) {
+    alert("Pop-up diblokir browser. Izinkan pop-up untuk membuka jendela layar proyektor kedua.");
+    return;
+  }
+  const styles = document.querySelector("style").innerHTML;
+  projectorWin.document.open();
+  projectorWin.document.write(`<!DOCTYPE html><html><head><meta charset="utf-8"><title>LAYAR PANGGUNG — DRAMA NATAL 2026</title>
+    <style>${styles}
+      body { background:#000; margin:0; overflow:hidden; cursor:none; display:block; height:100vh; }
+      #proj-root { width:100vw; height:100vh; position:relative; background:#000; overflow:hidden; }
+      #proj-stage { position:absolute; left:0; top:0; width:${STAGE_W}px; height:${STAGE_H}px; transform-origin:0 0; background:#000; overflow:hidden; }
+      #proj-bg { position:absolute; inset:0; }
+    </style></head>
+    <body>
+      <div id="proj-root"><div id="proj-stage"><div id="proj-bg"></div><div class="popup-overlay" id="proj-popup"></div></div></div>
+      <div class="blackout-curtain" id="proj-blackout"></div>
+      <script>
+        function fit() {
+          var s = Math.min(innerWidth / ${STAGE_W}, innerHeight / ${STAGE_H});
+          var x = (innerWidth - ${STAGE_W} * s) / 2, y = (innerHeight - ${STAGE_H} * s) / 2;
+          document.getElementById("proj-stage").style.transform = "translate(" + x + "px," + y + "px) scale(" + s + ")";
+        }
+        addEventListener("resize", fit); fit();
+        document.ondblclick = function () {
+          if (!document.fullscreenElement) document.documentElement.requestFullscreen();
+          else document.exitFullscreen();
+        };
+        addEventListener("keydown", function (e) {
+          if (e.key.toLowerCase() === "f") { if (!document.fullscreenElement) document.documentElement.requestFullscreen(); else document.exitFullscreen(); }
+        });
+      <\/script>
+    </body></html>`);
+  projectorWin.document.close();
+  lastBgHtml = null; lastPopHtml = null;
+  setTimeout(syncProjector, 200);
+}
+
+function syncProjector() {
+  if (!projectorWin || projectorWin.closed) return;
+  let d;
+  try { d = projectorWin.document; } catch (e) { return; }
+  const projBg = d.getElementById("proj-bg");
+  const projPop = d.getElementById("proj-popup");
+  const projBlackout = d.getElementById("proj-blackout");
+  if (!projBg || !projPop) return;
+
+  const canvas = document.getElementById("stage-canvas");
+
+  // Latar: hanya diganti (dengan crossfade) kalau isinya benar-benar berubah, supaya video tidak restart
+  const clone = canvas.cloneNode(true);
+  clone.querySelectorAll(".stage-out").forEach(n => n.remove());
+  clone.querySelectorAll(".enter").forEach(n => n.classList.remove("enter"));
+  clone.querySelectorAll("video").forEach(v => { v.setAttribute("muted", ""); v.removeAttribute("controls"); });
+  const pl = clone.querySelector("#popup-layer");
+  if (pl) pl.remove();
+  const bgHtml = clone.innerHTML;
+  if (bgHtml !== lastBgHtml) { lastBgHtml = bgHtml; swapBg(projBg, bgHtml); }
+
+  // Pop-up: salin isinya, lalu samakan status tampil/hilang supaya animasinya ikut berjalan
+  const layer = canvas.querySelector("#popup-layer");
+  const wantVisible = !!(layer && layer.classList.contains("visible"));
+  const inner = layer ? layer.innerHTML.replace(/<video /g, "<video muted ") : "";
+  if (inner !== lastPopHtml) {
+    lastPopHtml = inner;
+    projPop.classList.remove("visible");
+    projPop.innerHTML = inner;
+    void projPop.offsetWidth;
+  }
+  projPop.classList.toggle("visible", wantVisible);
+
+  if (projBlackout) {
+    if (isBlackout) projBlackout.classList.add("active");
+    else projBlackout.classList.remove("active");
+  }
+}
+
+function toggleSingleFullscreen() {
+  document.body.classList.toggle("single-fullscreen");
+  if (document.body.classList.contains("single-fullscreen")) {
+    document.documentElement.requestFullscreen().catch(() => {});
+  } else if (document.fullscreenElement) {
+    document.exitFullscreen().catch(() => {});
+  }
+}
+
+// Folder-aware offline loader (distinguishes Adegan 4/TPH.png vs Adegan 5/TPH.png)
+document.getElementById("folder-loader").addEventListener("change", async (e) => {
+  const files = Array.from(e.target.files);
+  let matchedCount = 0;
+  for (const file of files) {
+    const fName = file.name.toLowerCase();
+    const relPath = (file.webkitRelativePath || "").toLowerCase();
+    for (const sc of SCENES) {
+      for (const sl of sc.slots) {
+        const folderOk = !sl.folderMatch || !relPath.includes("adegan") || relPath.includes(sl.folderMatch);
+        const ext = fName.split(".").pop();
+        const kind = /^(aud_|suara_)/.test(sl.key) ? "audio" : (/^vid_|_mov$/.test(sl.key) ? "video" : "image");
+        const typeOk = kind === "audio" ? /^(mp3|wav|m4a|ogg|aac)$/.test(ext)
+                     : kind === "video" ? /^(mp4|mov|webm|m4v)$/.test(ext)
+                     : /^(png|jpe?g|webp|gif)$/.test(ext);
+        if (folderOk && typeOk && sl.fileMatch.some(kw => fName.includes(kw))) {
+          await saveLocalFile(sl.key, file);
+          matchedCount++;
+        }
+      }
+    }
+  }
+  selectScene(currentSceneIdx);
+  alert(`Berhasil memuat ${matchedCount} file lokal dan menyimpannya otomatis!`);
+});
+
+// Keyboard shortcuts
+document.addEventListener("keydown", (e) => {
+  if (e.key.toLowerCase() === "b") toggleBlackout();
+  else if (e.key === "ArrowRight" && currentSceneIdx < SCENES.length - 1) selectScene(currentSceneIdx + 1);
+  else if (e.key === "ArrowLeft" && currentSceneIdx > 0) selectScene(currentSceneIdx - 1);
+});
+
+document.addEventListener("fullscreenchange", () => {
+  if (!document.fullscreenElement) document.body.classList.remove("single-fullscreen");
+});
+
+// Start at Adegan 1 so user immediately sees their real Drive image (or Prolog)
+(async function init() {
+  try {
+    const m = window.ASSET_MANIFEST || {};
+    for (const k in m) {
+      localOverrides[k] = "assets/" + m[k].file;
+      localMeta[k] = { name: m[k].name, type: m[k].type, packaged: true };
+    }
+  } catch (e) { console.warn("Manifest paket gagal dibaca:", e); }
+  try {
+    const emb = JSON.parse(document.getElementById("embedded-assets").textContent || "{}");
+    for (const k in emb) setLocal(k, dataURLToBlob(emb[k].data), emb[k].name, emb[k].type);
+  } catch (e) { console.warn("Gagal memuat file tertanam:", e); }
+  try {
+    if (navigator.storage && navigator.storage.persist) navigator.storage.persist();
+    const rows = await dbReadAll();
+    rows.forEach(r => setLocal(r.key, r.blob, r.name, r.type));
+  } catch (e) { console.warn("IndexedDB tidak tersedia:", e); }
+  selectScene(0);
+})();
+</script>
+
+
+</body></html>
